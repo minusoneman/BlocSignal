@@ -4,6 +4,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/source/source_range.dart';
 import 'package:analyzer_plugin/utilities/change_builder/change_builder_dart.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 import 'package:bloc_signals_lint/src/fixes/add_super_on_event_fix.dart';
 import 'package:bloc_signals_lint/src/fixes/avoid_raw_signal_effects_in_bloc_fix.dart';
 import 'package:bloc_signals_lint/src/fixes/prefer_read_in_callbacks_fix.dart';
@@ -12,7 +13,6 @@ import 'package:bloc_signals_lint/src/fixes/replace_positional_replay_constructo
 import 'package:bloc_signals_lint/src/fixes/require_cubit_signal_mixin_init_fix.dart';
 import 'package:bloc_signals_lint/src/fixes/require_emit_in_helper_name_fix.dart';
 import 'package:bloc_signals_lint/src/fixes/use_provider_value_fix.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -626,7 +626,6 @@ class _TestChangeBuilder implements ChangeBuilder {
   @override
   void addDartFileEdit(
     void Function(DartFileEditBuilder builder) buildFileEdit, {
-    ImportPrefixGenerator? importPrefixGenerator,
     String? customPath,
   }) {
     final builder = _TestDartFileEditBuilder(edits);

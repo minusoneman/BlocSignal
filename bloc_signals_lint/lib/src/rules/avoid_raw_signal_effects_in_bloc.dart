@@ -3,8 +3,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/listener.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 import 'package:bloc_signals_lint/src/fixes/avoid_raw_signal_effects_in_bloc_fix.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
 
 /// A lint rule that flags calls to top-level `effect()` inside `BlocSignalBase`
 /// classes instead of the lifecycle-managed `createEffect()`.

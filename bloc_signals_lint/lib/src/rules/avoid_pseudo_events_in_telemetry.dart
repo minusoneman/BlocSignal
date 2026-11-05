@@ -4,7 +4,7 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 
 /// A lint rule that flags `emitTelemetry('...')` calls inside `CubitSignal`
 /// where the telemetry name matches UI event action patterns (such as

@@ -2,7 +2,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 
 /// A lint rule that flags attempts to invoke stream transformer methods
 /// directly on synchronous `BlocSignalBase` instances.

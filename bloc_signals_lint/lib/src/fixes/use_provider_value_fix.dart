@@ -3,7 +3,7 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 
 /// An automated IDE quick-fix for `AvoidProvidingExistingInstanceWithCreate`
 /// that rewrites `create:` to `value:` using the `.value` constructor.

@@ -12,7 +12,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:analyzer/source/source_range.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 import 'package:test/test.dart';
 
 /// A diagnostic recorded when executing a [DartLintRule] via [runLintRule].

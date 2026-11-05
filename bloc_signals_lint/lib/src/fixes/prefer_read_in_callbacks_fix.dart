@@ -2,7 +2,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:analyzer/error/error.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 
 /// An automated IDE quick-fix for
 /// `PreferBlocSignalProviderReadInCallbacks` that rewrites

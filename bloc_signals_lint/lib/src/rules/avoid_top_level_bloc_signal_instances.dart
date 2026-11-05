@@ -3,7 +3,7 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/listener.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 
 /// A lint rule that flags top-level variable and static field declarations
 /// initialized directly with `BlocSignalBase` instances.

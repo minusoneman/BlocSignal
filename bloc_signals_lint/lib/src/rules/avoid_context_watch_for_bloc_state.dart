@@ -3,8 +3,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/listener.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 import 'package:bloc_signals_lint/src/fixes/replace_context_watch_with_read_fix.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
 
 /// A lint rule that flags calling `context.watch<T>()` where `T` is a
 /// `BlocSignalBase` container inside Flutter widget `build()` methods.

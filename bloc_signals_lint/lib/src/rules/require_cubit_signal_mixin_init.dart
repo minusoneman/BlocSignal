@@ -5,8 +5,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/listener.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 import 'package:bloc_signals_lint/src/fixes/require_cubit_signal_mixin_init_fix.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
 
 /// A lint rule that requires classes mixing in `CubitSignalMixin` or
 /// `BlocSignalMixin` to call `initCubitSignal(initialState: ...)` in their

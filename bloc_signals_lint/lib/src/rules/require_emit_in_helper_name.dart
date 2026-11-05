@@ -4,8 +4,8 @@
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/error/listener.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 import 'package:bloc_signals_lint/src/fixes/require_emit_in_helper_name_fix.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
 
 /// A lint rule that requires private helper methods invoking `emit()` to have
 /// a name reflecting state emission (for example `_pruneAndEmit` or

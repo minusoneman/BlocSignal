@@ -3,8 +3,8 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/listener.dart';
+import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 import 'package:bloc_signals_lint/src/fixes/prefer_read_in_callbacks_fix.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
 
 /// A lint rule that suggests using `context.read<T>()` instead of
 /// `context.watch<T>()` inside event callback closures.

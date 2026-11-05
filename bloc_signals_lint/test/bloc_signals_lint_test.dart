@@ -1,4 +1,9 @@
+import 'package:analysis_server_plugin/plugin.dart';
+import 'package:analysis_server_plugin/registry.dart';
+import 'package:analyzer/analysis_rule/analysis_rule.dart';
+import 'package:analyzer/error/error.dart';
 import 'package:bloc_signals_lint/bloc_signals_lint.dart';
+import 'package:bloc_signals_lint/main.dart' as main_plugin;
 import 'package:bloc_signals_lint/src/fixes/replace_positional_replay_constructor_fix.dart';
 import 'package:bloc_signals_lint/src/fixes/require_emit_in_helper_name_fix.dart';
 import 'package:bloc_signals_lint/src/rules/avoid_context_watch_for_bloc_state.dart';
@@ -21,7 +26,6 @@ import 'package:bloc_signals_lint/src/rules/prefer_named_replay_constructor.dart
 import 'package:bloc_signals_lint/src/rules/require_cubit_signal_mixin_init.dart';
 import 'package:bloc_signals_lint/src/rules/require_emit_in_helper_name.dart';
 import 'package:bloc_signals_lint/src/rules/require_super_on_event.dart';
-import 'package:custom_lint_builder/custom_lint_builder.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -30,8 +34,6 @@ void main() {
       final plugin = createPlugin();
       expect(plugin, isA<PluginBase>());
 
-      /// Ignore internal member usage for testing.
-      // ignore: invalid_use_of_internal_member
       final rules = plugin.getLintRules(CustomLintConfigs.empty);
       expect(rules, hasLength(20));
       expect(rules, contains(isA<AvoidDuplicateEventHandlers>()));
@@ -57,6 +59,18 @@ void main() {
       expect(rules, contains(isA<AvoidMultipleSynchronousEmits>()));
       expect(rules, contains(isA<AvoidPrimitiveEventTypes>()));
       expect(rules, contains(isA<AvoidPseudoEventsInTelemetry>()));
+    });
+
+    test('native analysis_server_plugin registers 20 warning rules and 8 fixes',
+        () {
+      expect(main_plugin.plugin, isA<Plugin>());
+      expect(main_plugin.plugin.name, equals('bloc_signals_lint'));
+
+      final registry = _RecordingPluginRegistry();
+      main_plugin.plugin.register(registry);
+
+      expect(registry.warningRules, hasLength(20));
+      expect(registry.registeredFixes, hasLength(8));
     });
   });
 
@@ -248,4 +262,22 @@ void main() {
       );
     });
   });
+}
+
+class _RecordingPluginRegistry implements PluginRegistry {
+  final List<AbstractAnalysisRule> warningRules = [];
+  final Map<DiagnosticCode, Object> registeredFixes = {};
+
+  @override
+  void registerWarningRule(AbstractAnalysisRule rule) {
+    warningRules.add(rule);
+  }
+
+  @override
+  void registerFixForRule(DiagnosticCode code, Object generator) {
+    registeredFixes[code] = generator;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
