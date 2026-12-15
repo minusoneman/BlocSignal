@@ -204,6 +204,33 @@ void externalFunction(CubitSignal<int> bloc) {
       },
     );
 
+    test('AvoidDirectSignalMutationOutsideBloc skips test files', () {
+      expect(
+        AvoidDirectSignalMutationOutsideBloc.isTestFile(
+          '/repo/apps/pos/test/features/foo_test.dart',
+        ),
+        isTrue,
+      );
+      expect(
+        AvoidDirectSignalMutationOutsideBloc.isTestFile(
+          '/repo/apps/pos/integration_test/bar_e2e_test.dart',
+        ),
+        isTrue,
+      );
+      expect(
+        AvoidDirectSignalMutationOutsideBloc.isTestFile(
+          r'C:\repo\apps\pos\test\helper.dart',
+        ),
+        isTrue,
+      );
+      expect(
+        AvoidDirectSignalMutationOutsideBloc.isTestFile(
+          '/repo/apps/pos/lib/features/foo.dart',
+        ),
+        isFalse,
+      );
+    });
+
     test('(Issue #302: F16) AvoidDirectSignalMutationOutsideBloc accepts '
         'this.emit inside mixin on CubitSignal', () async {
       const goodCode = '''

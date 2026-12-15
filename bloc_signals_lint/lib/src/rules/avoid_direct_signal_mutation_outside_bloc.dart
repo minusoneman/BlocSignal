@@ -26,6 +26,15 @@ class AvoidDirectSignalMutationOutsideBloc extends DartLintRule {
     packageName: 'bloc_signals',
   );
 
+  /// Returns `true` if [path] belongs to a Dart/Flutter test directory or ends
+  /// with `_test.dart`, where direct state seeding via `emit()` is idiomatic.
+  static bool isTestFile(String path) {
+    final normalized = path.replaceAll(r'\', '/');
+    return normalized.contains('/test/') ||
+        normalized.contains('/integration_test/') ||
+        normalized.endsWith('_test.dart');
+  }
+
   /// Returns `true` if the emission call is executed inside a valid state
   /// container class or mixin on a state container.
   static bool isAllowedEmission({
@@ -98,6 +107,8 @@ class AvoidDirectSignalMutationOutsideBloc extends DartLintRule {
     ErrorReporter reporter,
     CustomLintContext context,
   ) {
+    if (isTestFile(resolver.path)) return;
+
     context.registry.addMethodInvocation((node) {
       if (node.methodName.name != 'emit') return;
 
