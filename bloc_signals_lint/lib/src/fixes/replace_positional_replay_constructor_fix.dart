@@ -42,29 +42,24 @@ class ReplacePositionalReplayConstructorFix extends DartFix {
       final args = node.argumentList.arguments;
       if (args.isEmpty) return;
 
-      final positionalArg =
-          args.where((arg) => arg is! NamedExpression).firstOrNull;
+      final positionalArg = args
+          .where((arg) => arg is! NamedArgument)
+          .firstOrNull;
       if (positionalArg == null) return;
 
       reporter
           .createChangeBuilder(
-        message:
-            "Replace 'super.positional(...)' with 'super(initialState: ...)'",
-        priority: 100,
-      )
-          .addDartFileEdit((builder) {
-        builder
-          ..addDeletion(
-            SourceRange(
-              period.offset,
-              constructorName.end - period.offset,
-            ),
+            message:
+                "Replace 'super.positional(...)' with 'super(initialState: ...)'",
+            priority: 100,
           )
-          ..addSimpleInsertion(
-            positionalArg.offset,
-            'initialState: ',
-          );
-      });
+          .addDartFileEdit((builder) {
+            builder
+              ..addDeletion(
+                SourceRange(period.offset, constructorName.end - period.offset),
+              )
+              ..addSimpleInsertion(positionalArg.offset, 'initialState: ');
+          });
     });
   }
 }

@@ -46,8 +46,8 @@ class AvoidProvidingExistingInstanceWithCreate extends DartLintRule {
       if (constructorName != null && constructorName.name == 'value') return;
 
       for (final arg in argumentList.arguments) {
-        if (arg is NamedExpression && arg.name.label.name == 'create') {
-          final expression = arg.expression;
+        if (arg is NamedArgument && arg.name.lexeme == 'create') {
+          final expression = arg.argumentExpression;
           Expression? returnedExpr;
 
           if (expression is FunctionExpression) {
@@ -65,7 +65,8 @@ class AvoidProvidingExistingInstanceWithCreate extends DartLintRule {
           }
 
           if (returnedExpr != null) {
-            final isExistingRef = returnedExpr is SimpleIdentifier ||
+            final isExistingRef =
+                returnedExpr is SimpleIdentifier ||
                 returnedExpr is PropertyAccess ||
                 returnedExpr is PrefixedIdentifier;
 
@@ -91,11 +92,7 @@ class AvoidProvidingExistingInstanceWithCreate extends DartLintRule {
 
     context.registry.addMethodInvocation((node) {
       if (node.target == null) {
-        checkArgumentList(
-          node.methodName.name,
-          null,
-          node.argumentList,
-        );
+        checkArgumentList(node.methodName.name, null, node.argumentList);
       }
     });
   }

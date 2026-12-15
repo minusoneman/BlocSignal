@@ -41,10 +41,9 @@ class PreferBlocSignalProviderReadInCallbacks extends DartLintRule {
       final enclosingFunction = node.thisOrAncestorOfType<FunctionExpression>();
       if (enclosingFunction == null) return;
 
-      final parentArg =
-          enclosingFunction.thisOrAncestorOfType<NamedExpression>();
+      final parentArg = enclosingFunction.thisOrAncestorOfType<NamedArgument>();
       if (parentArg != null) {
-        final paramName = parentArg.name.label.name;
+        final paramName = parentArg.name.lexeme;
         if (paramName.startsWith('on') || paramName.endsWith('Callback')) {
           reporter.atNode(node.methodName, code);
         }

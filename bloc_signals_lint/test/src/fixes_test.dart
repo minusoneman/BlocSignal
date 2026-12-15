@@ -59,15 +59,49 @@ void main() {
   });
 
   group('IDE Quick Fix Functional ChangeBuilder Verification', () {
-    test('AddSuperOnEventFix inserts super.onEvent(event); in onEvent body',
-        () {
-      const sourceCode = '''
+    test(
+      'AddSuperOnEventFix inserts super.onEvent(event); in onEvent body',
+      () {
+        const sourceCode = '''
 class MyBloc extends BlocSignal<MyEvent, int> {
   MyBloc() : super(initialState: 0);
 
   @override
   void onEvent(MyEvent event) {
     doSomething();
+  }
+}
+''';
+        final parseResult = parseString(content: sourceCode);
+        final onEventMethod = parseResult.unit.declarations
+            .whereType<ClassDeclaration>()
+            .first
+            .members
+            .whereType<MethodDeclaration>()
+            .firstWhere((m) => m.name.lexeme == 'onEvent');
+
+        final fix = AddSuperOnEventFix();
+        final transformed = _runFix(
+          fix: fix,
+          source: sourceCode,
+          unit: parseResult.unit,
+          targetRange: onEventMethod.sourceRange,
+        );
+
+        expect(transformed, contains('super.onEvent(event);'));
+        expect(transformed, contains('doSomething();'));
+      },
+    );
+
+    test('(Issue #322: R8) AddSuperOnEventFix respects custom parameter name '
+        'in block body', () {
+      const sourceCode = '''
+class MyBloc extends BlocSignal<CounterEvent, int> {
+  MyBloc() : super(initialState: 0);
+
+  @override
+  void onEvent(CounterEvent e) {
+    doSomething(e);
   }
 }
 ''';
@@ -87,52 +121,15 @@ class MyBloc extends BlocSignal<MyEvent, int> {
         targetRange: onEventMethod.sourceRange,
       );
 
-      expect(transformed, contains('super.onEvent(event);'));
-      expect(transformed, contains('doSomething();'));
+      expect(transformed, contains('super.onEvent(e);'));
+      expect(transformed, isNot(contains('super.onEvent(event);')));
+      expect(transformed, contains('doSomething(e);'));
+      parseString(content: transformed);
     });
 
-    test(
-      '(Issue #322: R8) AddSuperOnEventFix respects custom parameter name '
-      'in block body',
-      () {
-        const sourceCode = '''
-class MyBloc extends BlocSignal<CounterEvent, int> {
-  MyBloc() : super(initialState: 0);
-
-  @override
-  void onEvent(CounterEvent e) {
-    doSomething(e);
-  }
-}
-''';
-        final parseResult = parseString(content: sourceCode);
-        final onEventMethod = parseResult.unit.declarations
-            .whereType<ClassDeclaration>()
-            .first
-            .members
-            .whereType<MethodDeclaration>()
-            .firstWhere((m) => m.name.lexeme == 'onEvent');
-
-        final fix = AddSuperOnEventFix();
-        final transformed = _runFix(
-          fix: fix,
-          source: sourceCode,
-          unit: parseResult.unit,
-          targetRange: onEventMethod.sourceRange,
-        );
-
-        expect(transformed, contains('super.onEvent(e);'));
-        expect(transformed, isNot(contains('super.onEvent(event);')));
-        expect(transformed, contains('doSomething(e);'));
-        parseString(content: transformed);
-      },
-    );
-
-    test(
-      '(Issue #322: R8) AddSuperOnEventFix converts arrow function body '
-      'to block body with custom parameter name',
-      () {
-        const sourceCode = '''
+    test('(Issue #322: R8) AddSuperOnEventFix converts arrow function body '
+        'to block body with custom parameter name', () {
+      const sourceCode = '''
 class MyBloc extends BlocSignal<CounterEvent, int> {
   MyBloc() : super(initialState: 0);
 
@@ -140,36 +137,33 @@ class MyBloc extends BlocSignal<CounterEvent, int> {
   void onEvent(CounterEvent e) => log(e);
 }
 ''';
-        final parseResult = parseString(content: sourceCode);
-        final onEventMethod = parseResult.unit.declarations
-            .whereType<ClassDeclaration>()
-            .first
-            .members
-            .whereType<MethodDeclaration>()
-            .firstWhere((m) => m.name.lexeme == 'onEvent');
+      final parseResult = parseString(content: sourceCode);
+      final onEventMethod = parseResult.unit.declarations
+          .whereType<ClassDeclaration>()
+          .first
+          .members
+          .whereType<MethodDeclaration>()
+          .firstWhere((m) => m.name.lexeme == 'onEvent');
 
-        final fix = AddSuperOnEventFix();
-        final transformed = _runFix(
-          fix: fix,
-          source: sourceCode,
-          unit: parseResult.unit,
-          targetRange: onEventMethod.sourceRange,
-        );
+      final fix = AddSuperOnEventFix();
+      final transformed = _runFix(
+        fix: fix,
+        source: sourceCode,
+        unit: parseResult.unit,
+        targetRange: onEventMethod.sourceRange,
+      );
 
-        expect(
-          transformed,
-          contains('{\n    super.onEvent(e);\n    log(e);\n  }'),
-        );
-        expect(transformed, isNot(contains('=>\n')));
-        parseString(content: transformed);
-      },
-    );
+      expect(
+        transformed,
+        contains('{\n    super.onEvent(e);\n    log(e);\n  }'),
+      );
+      expect(transformed, isNot(contains('=>\n')));
+      parseString(content: transformed);
+    });
 
-    test(
-      '(Issue #322: R8) AddSuperOnEventFix handles async block body '
-      'and empty function body',
-      () {
-        const asyncSource = '''
+    test('(Issue #322: R8) AddSuperOnEventFix handles async block body '
+        'and empty function body', () {
+      const asyncSource = '''
 class MyBloc extends BlocSignal<CounterEvent, int> {
   MyBloc() : super(initialState: 0);
 
@@ -179,29 +173,26 @@ class MyBloc extends BlocSignal<CounterEvent, int> {
   }
 }
 ''';
-        final asyncParse = parseString(content: asyncSource);
-        final asyncMethod = asyncParse.unit.declarations
-            .whereType<ClassDeclaration>()
-            .first
-            .members
-            .whereType<MethodDeclaration>()
-            .firstWhere((m) => m.name.lexeme == 'onEvent');
+      final asyncParse = parseString(content: asyncSource);
+      final asyncMethod = asyncParse.unit.declarations
+          .whereType<ClassDeclaration>()
+          .first
+          .members
+          .whereType<MethodDeclaration>()
+          .firstWhere((m) => m.name.lexeme == 'onEvent');
 
-        final fix = AddSuperOnEventFix();
-        final asyncTransformed = _runFix(
-          fix: fix,
-          source: asyncSource,
-          unit: asyncParse.unit,
-          targetRange: asyncMethod.sourceRange,
-        );
+      final fix = AddSuperOnEventFix();
+      final asyncTransformed = _runFix(
+        fix: fix,
+        source: asyncSource,
+        unit: asyncParse.unit,
+        targetRange: asyncMethod.sourceRange,
+      );
 
-        expect(
-          asyncTransformed,
-          contains('async {\n    super.onEvent(e);'),
-        );
-        parseString(content: asyncTransformed);
+      expect(asyncTransformed, contains('async {\n    super.onEvent(e);'));
+      parseString(content: asyncTransformed);
 
-        const emptySource = '''
+      const emptySource = '''
 class MyBloc extends BlocSignal<CounterEvent, int> {
   MyBloc() : super(initialState: 0);
 
@@ -209,28 +200,25 @@ class MyBloc extends BlocSignal<CounterEvent, int> {
   void onEvent(CounterEvent e);
 }
 ''';
-        final emptyParse = parseString(content: emptySource);
-        final emptyMethod = emptyParse.unit.declarations
-            .whereType<ClassDeclaration>()
-            .first
-            .members
-            .whereType<MethodDeclaration>()
-            .firstWhere((m) => m.name.lexeme == 'onEvent');
+      final emptyParse = parseString(content: emptySource);
+      final emptyMethod = emptyParse.unit.declarations
+          .whereType<ClassDeclaration>()
+          .first
+          .members
+          .whereType<MethodDeclaration>()
+          .firstWhere((m) => m.name.lexeme == 'onEvent');
 
-        final emptyTransformed = _runFix(
-          fix: fix,
-          source: emptySource,
-          unit: emptyParse.unit,
-          targetRange: emptyMethod.sourceRange,
-        );
+      final emptyTransformed = _runFix(
+        fix: fix,
+        source: emptySource,
+        unit: emptyParse.unit,
+        targetRange: emptyMethod.sourceRange,
+      );
 
-        expect(
-          emptyTransformed,
-          contains('{\n    super.onEvent(e);\n  }'),
-        );
-        parseString(content: emptyTransformed);
+      expect(emptyTransformed, contains('{\n    super.onEvent(e);\n  }'));
+      parseString(content: emptyTransformed);
 
-        const asyncArrowSource = '''
+      const asyncArrowSource = '''
 class MyBloc extends BlocSignal<CounterEvent, int> {
   MyBloc() : super(initialState: 0);
 
@@ -238,28 +226,27 @@ class MyBloc extends BlocSignal<CounterEvent, int> {
   Future<void> onEvent(CounterEvent e) async => await log(e);
 }
 ''';
-        final asyncArrowParse = parseString(content: asyncArrowSource);
-        final asyncArrowMethod = asyncArrowParse.unit.declarations
-            .whereType<ClassDeclaration>()
-            .first
-            .members
-            .whereType<MethodDeclaration>()
-            .firstWhere((m) => m.name.lexeme == 'onEvent');
+      final asyncArrowParse = parseString(content: asyncArrowSource);
+      final asyncArrowMethod = asyncArrowParse.unit.declarations
+          .whereType<ClassDeclaration>()
+          .first
+          .members
+          .whereType<MethodDeclaration>()
+          .firstWhere((m) => m.name.lexeme == 'onEvent');
 
-        final asyncArrowTransformed = _runFix(
-          fix: fix,
-          source: asyncArrowSource,
-          unit: asyncArrowParse.unit,
-          targetRange: asyncArrowMethod.sourceRange,
-        );
+      final asyncArrowTransformed = _runFix(
+        fix: fix,
+        source: asyncArrowSource,
+        unit: asyncArrowParse.unit,
+        targetRange: asyncArrowMethod.sourceRange,
+      );
 
-        expect(
-          asyncArrowTransformed,
-          contains('async {\n    super.onEvent(e);\n    await log(e);\n  }'),
-        );
-        parseString(content: asyncArrowTransformed);
-      },
-    );
+      expect(
+        asyncArrowTransformed,
+        contains('async {\n    super.onEvent(e);\n    await log(e);\n  }'),
+      );
+      parseString(content: asyncArrowTransformed);
+    });
 
     test('PreferReadInCallbacksFix replaces watch with read', () {
       const sourceCode = '''
@@ -348,35 +335,36 @@ class MyService with CubitSignalMixin<int> {
     });
 
     test(
-        '(Issue #302: F2, F8) RequireCubitSignalMixinInitFix fires for unnamed '
-        'constructor at constructor token', () {
-      const sourceCode = '''
+      '(Issue #302: F2, F8) RequireCubitSignalMixinInitFix fires for unnamed '
+      'constructor at constructor token',
+      () {
+        const sourceCode = '''
 class MyService with CubitSignalMixin<int> {
   MyService() {
     doInit();
   }
 }
 ''';
-      final parseResult = parseString(content: sourceCode);
-      final ctorOffset = sourceCode.indexOf('MyService()');
+        final parseResult = parseString(content: sourceCode);
+        final ctorOffset = sourceCode.indexOf('MyService()');
 
-      final fix = RequireCubitSignalMixinInitFix();
-      final transformed = _runFix(
-        fix: fix,
-        source: sourceCode,
-        unit: parseResult.unit,
-        targetRange: SourceRange(ctorOffset, 'MyService'.length),
-      );
+        final fix = RequireCubitSignalMixinInitFix();
+        final transformed = _runFix(
+          fix: fix,
+          source: sourceCode,
+          unit: parseResult.unit,
+          targetRange: SourceRange(ctorOffset, 'MyService'.length),
+        );
 
-      expect(
-        transformed,
-        contains('initCubitSignal(initialState: TODO_INITIAL_STATE);'),
-      );
-      expect(transformed, contains('doInit();'));
-    });
+        expect(
+          transformed,
+          contains('initCubitSignal(initialState: TODO_INITIAL_STATE);'),
+        );
+        expect(transformed, contains('doInit();'));
+      },
+    );
 
-    test(
-        '(Issue #302: F2, F8) RequireCubitSignalMixinInitFix generates '
+    test('(Issue #302: F2, F8) RequireCubitSignalMixinInitFix generates '
         'constructor for class without constructor', () {
       const sourceCode = '''
 class MyService with CubitSignalMixin<int> {
@@ -393,10 +381,7 @@ class MyService with CubitSignalMixin<int> {
         targetRange: SourceRange(classOffset, 'MyService'.length),
       );
 
-      expect(
-        transformed,
-        contains('MyService() {'),
-      );
+      expect(transformed, contains('MyService() {'));
       expect(
         transformed,
         contains('initCubitSignal(initialState: TODO_INITIAL_STATE);'),
@@ -426,9 +411,10 @@ Widget build(BuildContext context) {
       expect(transformed, isNot(contains('context.watch<CounterBloc>()')));
     });
 
-    test('AvoidRawSignalEffectsInBlocFix replaces effect with createEffect',
-        () {
-      const sourceCode = '''
+    test(
+      'AvoidRawSignalEffectsInBlocFix replaces effect with createEffect',
+      () {
+        const sourceCode = '''
 class CounterBloc extends BlocSignal<CounterEvent, int> {
   CounterBloc() : super(initialState: 0) {
     effect(() {
@@ -437,23 +423,23 @@ class CounterBloc extends BlocSignal<CounterEvent, int> {
   }
 }
 ''';
-      final parseResult = parseString(content: sourceCode);
-      final effectOffset = sourceCode.indexOf('effect(');
+        final parseResult = parseString(content: sourceCode);
+        final effectOffset = sourceCode.indexOf('effect(');
 
-      final fix = AvoidRawSignalEffectsInBlocFix();
-      final transformed = _runFix(
-        fix: fix,
-        source: sourceCode,
-        unit: parseResult.unit,
-        targetRange: SourceRange(effectOffset, 6),
-      );
+        final fix = AvoidRawSignalEffectsInBlocFix();
+        final transformed = _runFix(
+          fix: fix,
+          source: sourceCode,
+          unit: parseResult.unit,
+          targetRange: SourceRange(effectOffset, 6),
+        );
 
-      expect(transformed, contains('createEffect(() {'));
-      expect(transformed, isNot(contains(' effect(() {')));
-    });
+        expect(transformed, contains('createEffect(() {'));
+        expect(transformed, isNot(contains(' effect(() {')));
+      },
+    );
 
-    test(
-        '(Issue #302: F9) UseProviderValueFix rewrites to '
+    test('(Issue #302: F9) UseProviderValueFix rewrites to '
         'BlocSignalProvider.value with unwrapped closure', () {
       const sourceCode = '''
 Widget build(BuildContext context) {
@@ -480,8 +466,7 @@ Widget build(BuildContext context) {
       expect(transformed, isNot(contains('value: (_) => existingBloc')));
     });
 
-    test(
-        '(Issue #302: F9) UseProviderValueFix supports generic type arguments '
+    test('(Issue #302: F9) UseProviderValueFix supports generic type arguments '
         'and block function body', () {
       const sourceCode = '''
 Widget build(BuildContext context) {
@@ -534,9 +519,10 @@ class CounterCubit extends ReplayCubit<int> {
       expect(transformed, isNot(contains('super.positional')));
     });
 
-    test('RequireEmitInHelperNameFix renames helper declaration and call sites',
-        () {
-      const sourceCode = '''
+    test(
+      'RequireEmitInHelperNameFix renames helper declaration and call sites',
+      () {
+        const sourceCode = '''
 class CounterCubit extends CubitSignal<int> {
   CounterCubit() : super(initialState: 0);
 
@@ -550,22 +536,23 @@ class CounterCubit extends CubitSignal<int> {
   }
 }
 ''';
-      final parseResult = parseString(content: sourceCode);
-      final helperOffset = sourceCode.indexOf('void _prune()');
+        final parseResult = parseString(content: sourceCode);
+        final helperOffset = sourceCode.indexOf('void _prune()');
 
-      final fix = RequireEmitInHelperNameFix();
-      final transformed = _runFix(
-        fix: fix,
-        source: sourceCode,
-        unit: parseResult.unit,
-        targetRange: SourceRange(helperOffset, 13),
-      );
+        final fix = RequireEmitInHelperNameFix();
+        final transformed = _runFix(
+          fix: fix,
+          source: sourceCode,
+          unit: parseResult.unit,
+          targetRange: SourceRange(helperOffset, 13),
+        );
 
-      expect(transformed, contains('void _pruneAndEmit()'));
-      expect(transformed, contains('_pruneAndEmit();'));
-      expect(transformed, contains('this._pruneAndEmit();'));
-      expect(transformed, isNot(contains('void _prune()')));
-    });
+        expect(transformed, contains('void _pruneAndEmit()'));
+        expect(transformed, contains('_pruneAndEmit();'));
+        expect(transformed, contains('this._pruneAndEmit();'));
+        expect(transformed, isNot(contains('void _prune()')));
+      },
+    );
   });
 }
 
@@ -590,7 +577,8 @@ String _runFix({
 
   var result = source;
   for (final edit in edits) {
-    result = result.substring(0, edit.offset) +
+    result =
+        result.substring(0, edit.offset) +
         edit.replacement +
         result.substring(edit.offset + edit.length);
   }
@@ -696,9 +684,9 @@ class _TestRegistry implements LintRuleNodeRegistry {
   final List<void Function(MethodInvocation)> methodInvocations = [];
   final List<void Function(ConstructorDeclaration)> constructorDeclarations =
       [];
-  final List<void Function(NamedExpression)> namedExpressions = [];
+  final List<void Function(NamedArgument)> namedExpressions = [];
   final List<void Function(SuperConstructorInvocation)>
-      superConstructorInvocations = [];
+  superConstructorInvocations = [];
   final List<void Function(ClassDeclaration)> classDeclarations = [];
 
   @override
@@ -712,18 +700,16 @@ class _TestRegistry implements LintRuleNodeRegistry {
   @override
   void addConstructorDeclaration(
     void Function(ConstructorDeclaration node) cb,
-  ) =>
-      constructorDeclarations.add(cb);
+  ) => constructorDeclarations.add(cb);
 
   @override
-  void addNamedExpression(void Function(NamedExpression node) cb) =>
+  void addNamedExpression(void Function(NamedArgument node) cb) =>
       namedExpressions.add(cb);
 
   @override
   void addSuperConstructorInvocation(
     void Function(SuperConstructorInvocation node) cb,
-  ) =>
-      superConstructorInvocations.add(cb);
+  ) => superConstructorInvocations.add(cb);
 
   @override
   void addClassDeclaration(void Function(ClassDeclaration node) cb) =>
@@ -762,11 +748,11 @@ class _DispatchVisitor extends RecursiveAstVisitor<void> {
   }
 
   @override
-  void visitNamedExpression(NamedExpression node) {
+  void visitNamedArgument(NamedArgument node) {
     for (final cb in registry.namedExpressions) {
       cb(node);
     }
-    super.visitNamedExpression(node);
+    super.visitNamedArgument(node);
   }
 
   @override

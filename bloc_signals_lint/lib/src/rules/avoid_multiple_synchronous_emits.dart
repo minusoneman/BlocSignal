@@ -42,7 +42,8 @@ class AvoidMultipleSynchronousEmits extends DartLintRule {
         final extendsClause = node.extendsClause?.superclass.toSource();
         final withClause = node.withClause?.toSource();
 
-        final isBlocContainer = (classElement != null &&
+        final isBlocContainer =
+            (classElement != null &&
                 _blocSignalBaseChecker.isSuperOf(classElement)) ||
             (extendsClause != null &&
                 (extendsClause.contains('BlocSignal') ||
@@ -123,27 +124,15 @@ class AvoidMultipleSynchronousEmits extends DartLintRule {
 
     for (final member in members) {
       if (member is MethodDeclaration) {
-        _analyzeFunctionBody(
-          member.body,
-          emittingMethods,
-          recordViolation,
-        );
+        _analyzeFunctionBody(member.body, emittingMethods, recordViolation);
       } else if (member is ConstructorDeclaration) {
-        _analyzeFunctionBody(
-          member.body,
-          emittingMethods,
-          recordViolation,
-        );
+        _analyzeFunctionBody(member.body, emittingMethods, recordViolation);
       }
     }
 
     // Also analyze any nested closures independently
     final visitor = _ClosureVisitor((closure) {
-      _analyzeFunctionBody(
-        closure.body,
-        emittingMethods,
-        recordViolation,
-      );
+      _analyzeFunctionBody(closure.body, emittingMethods, recordViolation);
     });
     for (final member in members) {
       member.accept(visitor);
@@ -388,7 +377,7 @@ class AvoidMultipleSynchronousEmits extends DartLintRule {
       final labeledMembers = <String, SwitchMember>{};
       for (final member in stmt.members) {
         for (final label in member.labels) {
-          labeledMembers[label.label.name] = member;
+          labeledMembers[label.name.lexeme] = member;
         }
       }
 
@@ -467,7 +456,7 @@ class AvoidMultipleSynchronousEmits extends DartLintRule {
     }
 
     if (stmt is ContinueStatement) {
-      final labelName = stmt.label?.name;
+      final labelName = stmt.label?.name.lexeme;
       for (final path in incomingPaths) {
         path
           ..isTerminated = true
@@ -507,8 +496,9 @@ class AvoidMultipleSynchronousEmits extends DartLintRule {
       // Simulate iteration 2 to catch loops repeating synchronous emits.
       // Only paths that neither terminated (for example return) nor broke
       // (break) will execute a second iteration.
-      final activeIter1 =
-          afterIter1.where((p) => !p.isTerminated && !p.isBroken).toList();
+      final activeIter1 = afterIter1
+          .where((p) => !p.isTerminated && !p.isBroken)
+          .toList();
       if (activeIter1.isNotEmpty) {
         _analyzeStatement(
           body,
@@ -543,23 +533,13 @@ class AvoidMultipleSynchronousEmits extends DartLintRule {
     if (stmt is ExpressionStatement) {
       final expr = stmt.expression;
       if (expr is ThrowExpression || expr is RethrowExpression) {
-        _evaluateExpression(
-          expr,
-          incomingPaths,
-          emittingMethods,
-          onViolation,
-        );
+        _evaluateExpression(expr, incomingPaths, emittingMethods, onViolation);
         for (final path in incomingPaths) {
           path.isTerminated = true;
         }
         return incomingPaths;
       }
-      _evaluateExpression(
-        expr,
-        incomingPaths,
-        emittingMethods,
-        onViolation,
-      );
+      _evaluateExpression(expr, incomingPaths, emittingMethods, onViolation);
       return incomingPaths;
     }
 
@@ -654,12 +634,12 @@ class _PathState {
   String? continueLabel;
 
   _PathState clone() => _PathState(
-        hasEmitted: hasEmitted,
-        isTerminated: isTerminated,
-        isBroken: isBroken,
-        isContinued: isContinued,
-        continueLabel: continueLabel,
-      );
+    hasEmitted: hasEmitted,
+    isTerminated: isTerminated,
+    isBroken: isBroken,
+    isContinued: isContinued,
+    continueLabel: continueLabel,
+  );
 }
 
 class _ClosureVisitor extends RecursiveAstVisitor<void> {

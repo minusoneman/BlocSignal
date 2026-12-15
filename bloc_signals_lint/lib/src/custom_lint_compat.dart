@@ -81,10 +81,7 @@ extension BlocAnalysisErrorCompat on analyzer_error.AnalysisError {
 @immutable
 class TypeChecker {
   /// Creates a [TypeChecker] matching [name] in [packageName].
-  const TypeChecker.fromName(
-    this.name, {
-    this.packageName,
-  });
+  const TypeChecker.fromName(this.name, {this.packageName});
 
   /// The simple declaration name of the type (for example `'BlocSignalBase'`).
   final String name;
@@ -117,8 +114,7 @@ class TypeChecker {
   /// Returns `true` if [element] or any of its supertypes matches [isExactly].
   bool isAssignableFrom(Element element) =>
       isExactly(element) ||
-      (element is InterfaceElement &&
-          element.allSupertypes.any(isExactlyType));
+      (element is InterfaceElement && element.allSupertypes.any(isExactlyType));
 
   /// Returns `true` if [staticType] can be assigned to the checked type.
   bool isAssignableFromType(DartType staticType) {
@@ -203,8 +199,8 @@ abstract class LintRuleNodeRegistry {
     void Function(ConstructorDeclaration node) listener,
   );
 
-  /// Registers a callback for [NamedExpression] nodes.
-  void addNamedExpression(void Function(NamedExpression node) listener);
+  /// Registers a callback for [NamedArgument] nodes.
+  void addNamedExpression(void Function(NamedArgument node) listener);
 }
 
 /// Execution context passed to [DartLintRule.run] and [DartFix.run].
@@ -302,10 +298,10 @@ abstract class PluginBase {
 class BlocAnalysisRule extends AnalysisRule {
   /// Creates a [BlocAnalysisRule] wrapping [dartRule].
   BlocAnalysisRule(this.dartRule)
-      : super(
-          name: dartRule.code.name,
-          description: dartRule.code.problemMessage,
-        );
+    : super(
+        name: dartRule.code.name,
+        description: dartRule.code.problemMessage,
+      );
 
   /// The underlying [DartLintRule].
   final DartLintRule dartRule;
@@ -449,8 +445,8 @@ class _AnalyzerRuleNodeRegistry implements LintRuleNodeRegistry {
   }
 
   @override
-  void addNamedExpression(void Function(NamedExpression node) listener) {
-    _registry.addNamedExpression(
+  void addNamedExpression(void Function(NamedArgument node) listener) {
+    _registry.addNamedArgument(
       _rule,
       _CallbackVisitor(onNamedExpression: listener),
     );
@@ -482,7 +478,7 @@ class _CallbackVisitor extends SimpleAstVisitor<void> {
   final void Function(ExpressionStatement)? onExpressionStatement;
   final void Function(SuperConstructorInvocation)? onSuperConstructor;
   final void Function(ConstructorDeclaration)? onConstructor;
-  final void Function(NamedExpression)? onNamedExpression;
+  final void Function(NamedArgument)? onNamedExpression;
 
   @override
   void visitClassDeclaration(ClassDeclaration node) => onClass?.call(node);
@@ -521,18 +517,14 @@ class _CallbackVisitor extends SimpleAstVisitor<void> {
       onConstructor?.call(node);
 
   @override
-  void visitNamedExpression(NamedExpression node) =>
-      onNamedExpression?.call(node);
+  void visitNamedArgument(NamedArgument node) => onNamedExpression?.call(node);
 }
 
 /// Adapter bridging a [DartFix] to a native `analysis_server_plugin`
 /// [ResolvedCorrectionProducer].
 class BlocCorrectionProducer extends ResolvedCorrectionProducer {
   /// Creates a [BlocCorrectionProducer] wrapping [fix].
-  BlocCorrectionProducer({
-    required super.context,
-    required this.fix,
-  });
+  BlocCorrectionProducer({required super.context, required this.fix});
 
   /// The underlying [DartFix].
   final DartFix fix;
@@ -549,8 +541,9 @@ class BlocCorrectionProducer extends ResolvedCorrectionProducer {
   FixKind get fixKind => _fixKind;
 
   @override
-  List<String>? get fixArguments =>
-      [_computedMessage ?? 'Apply BlocSignal quick-fix'];
+  List<String>? get fixArguments => [
+    _computedMessage ?? 'Apply BlocSignal quick-fix',
+  ];
 
   @override
   CorrectionApplicability get applicability =>
@@ -594,10 +587,7 @@ class _FixResolver implements CustomLintResolver {
 }
 
 class _PendingDartFileEdit {
-  _PendingDartFileEdit({
-    required this.buildFileEdit,
-    this.customPath,
-  });
+  _PendingDartFileEdit({required this.buildFileEdit, this.customPath});
 
   final void Function(DartFileEditBuilder builder) buildFileEdit;
   final String? customPath;
@@ -662,16 +652,16 @@ class _FixDispatchRegistry implements LintRuleNodeRegistry {
   final List<void Function(MethodDeclaration)> methodDeclarations = [];
   final List<void Function(MethodInvocation)> methodInvocations = [];
   final List<void Function(InstanceCreationExpression)>
-      instanceCreationExpressions = [];
+  instanceCreationExpressions = [];
   final List<void Function(TopLevelVariableDeclaration)>
-      topLevelVariableDeclarations = [];
+  topLevelVariableDeclarations = [];
   final List<void Function(FieldDeclaration)> fieldDeclarations = [];
   final List<void Function(ExpressionStatement)> expressionStatements = [];
   final List<void Function(SuperConstructorInvocation)>
-      superConstructorInvocations = [];
+  superConstructorInvocations = [];
   final List<void Function(ConstructorDeclaration)> constructorDeclarations =
       [];
-  final List<void Function(NamedExpression)> namedExpressions = [];
+  final List<void Function(NamedArgument)> namedExpressions = [];
 
   @override
   void addClassDeclaration(void Function(ClassDeclaration node) listener) =>
@@ -692,14 +682,12 @@ class _FixDispatchRegistry implements LintRuleNodeRegistry {
   @override
   void addInstanceCreationExpression(
     void Function(InstanceCreationExpression node) listener,
-  ) =>
-      instanceCreationExpressions.add(listener);
+  ) => instanceCreationExpressions.add(listener);
 
   @override
   void addTopLevelVariableDeclaration(
     void Function(TopLevelVariableDeclaration node) listener,
-  ) =>
-      topLevelVariableDeclarations.add(listener);
+  ) => topLevelVariableDeclarations.add(listener);
 
   @override
   void addFieldDeclaration(void Function(FieldDeclaration node) listener) =>
@@ -708,23 +696,20 @@ class _FixDispatchRegistry implements LintRuleNodeRegistry {
   @override
   void addExpressionStatement(
     void Function(ExpressionStatement node) listener,
-  ) =>
-      expressionStatements.add(listener);
+  ) => expressionStatements.add(listener);
 
   @override
   void addSuperConstructorInvocation(
     void Function(SuperConstructorInvocation node) listener,
-  ) =>
-      superConstructorInvocations.add(listener);
+  ) => superConstructorInvocations.add(listener);
 
   @override
   void addConstructorDeclaration(
     void Function(ConstructorDeclaration node) listener,
-  ) =>
-      constructorDeclarations.add(listener);
+  ) => constructorDeclarations.add(listener);
 
   @override
-  void addNamedExpression(void Function(NamedExpression node) listener) =>
+  void addNamedExpression(void Function(NamedArgument node) listener) =>
       namedExpressions.add(listener);
 }
 
@@ -814,10 +799,10 @@ class _FixDispatchVisitor extends RecursiveAstVisitor<void> {
   }
 
   @override
-  void visitNamedExpression(NamedExpression node) {
+  void visitNamedArgument(NamedArgument node) {
     for (final cb in _registry.namedExpressions) {
       cb(node);
     }
-    super.visitNamedExpression(node);
+    super.visitNamedArgument(node);
   }
 }

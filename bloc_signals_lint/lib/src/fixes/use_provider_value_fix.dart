@@ -3,6 +3,7 @@
 
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:analyzer/source/source_range.dart';
 import 'package:bloc_signals_lint/src/custom_lint_compat.dart';
 
 /// An automated IDE quick-fix for `AvoidProvidingExistingInstanceWithCreate`
@@ -30,10 +31,10 @@ class UseProviderValueFix extends DartFix {
   ) {
     context.registry.addNamedExpression((node) {
       if (!analysisError.sourceRange.intersects(node.sourceRange)) return;
-      if (node.name.label.name != 'create') return;
+      if (node.name.lexeme != 'create') return;
 
       Expression? returnedExpr;
-      final expr = node.expression;
+      final expr = node.argumentExpression;
       if (expr is FunctionExpression) {
         final body = expr.body;
         if (body is ExpressionFunctionBody) {
@@ -50,45 +51,45 @@ class UseProviderValueFix extends DartFix {
 
       reporter
           .createChangeBuilder(
-        message: "Use 'BlocSignalProvider.value(value: ...)'",
-        priority: 100,
-      )
+            message: "Use 'BlocSignalProvider.value(value: ...)'",
+            priority: 100,
+          )
           .addDartFileEdit((builder) {
-        final parent = node.parent?.parent;
-        if (parent is InstanceCreationExpression) {
-          final ctor = parent.constructorName;
-          if (ctor.name == null) {
-            builder.addSimpleInsertion(ctor.type.end, '.value');
-          }
-        } else if (parent is MethodInvocation) {
-          if (parent.target == null &&
-              !parent.methodName.name.endsWith('.value')) {
-            if (parent.typeArguments != null) {
-              builder.addSimpleInsertion(
-                parent.typeArguments!.end,
-                '.value',
+            final parent = node.parent?.parent;
+            if (parent is InstanceCreationExpression) {
+              final ctor = parent.constructorName;
+              if (ctor.name == null) {
+                builder.addSimpleInsertion(ctor.type.end, '.value');
+              }
+            } else if (parent is MethodInvocation) {
+              if (parent.target == null &&
+                  !parent.methodName.name.endsWith('.value')) {
+                if (parent.typeArguments != null) {
+                  builder.addSimpleInsertion(
+                    parent.typeArguments!.end,
+                    '.value',
+                  );
+                } else {
+                  builder.addSimpleReplacement(
+                    parent.methodName.sourceRange,
+                    '${parent.methodName.name}.value',
+                  );
+                }
+              }
+            }
+
+            if (returnedExpr != null) {
+              builder.addSimpleReplacement(
+                node.sourceRange,
+                'value: ${returnedExpr.toSource()}',
               );
             } else {
               builder.addSimpleReplacement(
-                parent.methodName.sourceRange,
-                '${parent.methodName.name}.value',
+                SourceRange(node.name.offset, node.name.length),
+                'value',
               );
             }
-          }
-        }
-
-        if (returnedExpr != null) {
-          builder.addSimpleReplacement(
-            node.sourceRange,
-            'value: ${returnedExpr.toSource()}',
-          );
-        } else {
-          builder.addSimpleReplacement(
-            node.name.label.sourceRange,
-            'value',
-          );
-        }
-      });
+          });
     });
   }
 }

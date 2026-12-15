@@ -21,9 +21,10 @@ void main() {
   tearDownAll(disposeLintTestHarness);
 
   group('(Issue #315: R1) Rule AST Detection via rule.run()', () {
-    test('AvoidDuplicateEventHandlers detects duplicate on<E> handlers',
-        () async {
-      const badCode = '''
+    test(
+      'AvoidDuplicateEventHandlers detects duplicate on<E> handlers',
+      () async {
+        const badCode = '''
 sealed class CounterEvent {}
 class IncrementEvent extends CounterEvent {}
 
@@ -34,15 +35,19 @@ class CounterBloc extends BlocSignal<CounterEvent, int> {
   }
 }
 ''';
-      final lints =
-          await runLintRule(const AvoidDuplicateEventHandlers(), badCode);
-      expect(lints, hasLength(1));
-      expect(lints.first.lexeme, contains('on<IncrementEvent>'));
-    });
+        final lints = await runLintRule(
+          const AvoidDuplicateEventHandlers(),
+          badCode,
+        );
+        expect(lints, hasLength(1));
+        expect(lints.first.lexeme, contains('on<IncrementEvent>'));
+      },
+    );
 
-    test('AvoidDuplicateEventHandlers accepts distinct on<E> handlers',
-        () async {
-      const goodCode = '''
+    test(
+      'AvoidDuplicateEventHandlers accepts distinct on<E> handlers',
+      () async {
+        const goodCode = '''
 sealed class CounterEvent {}
 class IncrementEvent extends CounterEvent {}
 class DecrementEvent extends CounterEvent {}
@@ -54,14 +59,18 @@ class CounterBloc extends BlocSignal<CounterEvent, int> {
   }
 }
 ''';
-      final lints =
-          await runLintRule(const AvoidDuplicateEventHandlers(), goodCode);
-      expect(lints, isEmpty);
-    });
+        final lints = await runLintRule(
+          const AvoidDuplicateEventHandlers(),
+          goodCode,
+        );
+        expect(lints, isEmpty);
+      },
+    );
 
-    test('AvoidDuplicateEventHandlers ignores plain non-bloc classes',
-        () async {
-      const goodCode = '''
+    test(
+      'AvoidDuplicateEventHandlers ignores plain non-bloc classes',
+      () async {
+        const goodCode = '''
 class IncrementEvent {}
 
 class NotABloc {
@@ -72,14 +81,18 @@ class NotABloc {
   }
 }
 ''';
-      final lints =
-          await runLintRule(const AvoidDuplicateEventHandlers(), goodCode);
-      expect(lints, isEmpty);
-    });
+        final lints = await runLintRule(
+          const AvoidDuplicateEventHandlers(),
+          goodCode,
+        );
+        expect(lints, isEmpty);
+      },
+    );
 
-    test('RequireSuperOnEvent detects missing super.onEvent in bad code',
-        () async {
-      const badCode = '''
+    test(
+      'RequireSuperOnEvent detects missing super.onEvent in bad code',
+      () async {
+        const badCode = '''
 class MyEvent {}
 
 class MyBloc extends BlocSignal<MyEvent, int> {
@@ -88,14 +101,16 @@ class MyBloc extends BlocSignal<MyEvent, int> {
   }
 }
 ''';
-      final lints = await runLintRule(const RequireSuperOnEvent(), badCode);
-      expect(lints, hasLength(1));
-      expect(lints.first.lexeme, equals('onEvent'));
-    });
+        final lints = await runLintRule(const RequireSuperOnEvent(), badCode);
+        expect(lints, hasLength(1));
+        expect(lints.first.lexeme, equals('onEvent'));
+      },
+    );
 
-    test('RequireSuperOnEvent accepts valid super.onEvent in good code',
-        () async {
-      const goodCode = '''
+    test(
+      'RequireSuperOnEvent accepts valid super.onEvent in good code',
+      () async {
+        const goodCode = '''
 class MyEvent {}
 
 class MyBloc extends BlocSignal<MyEvent, int> {
@@ -105,22 +120,25 @@ class MyBloc extends BlocSignal<MyEvent, int> {
   }
 }
 ''';
-      final lints = await runLintRule(const RequireSuperOnEvent(), goodCode);
-      expect(lints, isEmpty);
-    });
+        final lints = await runLintRule(const RequireSuperOnEvent(), goodCode);
+        expect(lints, isEmpty);
+      },
+    );
 
-    test('RequireSuperOnEvent ignores plain non-bloc class with onEvent',
-        () async {
-      const goodCode = '''
+    test(
+      'RequireSuperOnEvent ignores plain non-bloc class with onEvent',
+      () async {
+        const goodCode = '''
 class NotABloc {
   void onEvent(dynamic event) {
     print(event);
   }
 }
 ''';
-      final lints = await runLintRule(const RequireSuperOnEvent(), goodCode);
-      expect(lints, isEmpty);
-    });
+        final lints = await runLintRule(const RequireSuperOnEvent(), goodCode);
+        expect(lints, isEmpty);
+      },
+    );
 
     test(
       'AvoidStreamTransformersOnBlocSignal detects invalid transformer calls',
@@ -149,11 +167,9 @@ void test(CounterBloc bloc) {
       },
     );
 
-    test(
-      'AvoidStreamTransformersOnBlocSignal ignores stream transformer calls '
-      'on non-bloc targets',
-      () async {
-        const goodCode = '''
+    test('AvoidStreamTransformersOnBlocSignal ignores stream transformer calls '
+        'on non-bloc targets', () async {
+      const goodCode = '''
 class MyStream {
   void debounce() {}
   void switchMap() {}
@@ -164,13 +180,12 @@ void test(MyStream myStream) {
   myStream.switchMap();
 }
 ''';
-        final lints = await runLintRule(
-          const AvoidStreamTransformersOnBlocSignal(),
-          goodCode,
-        );
-        expect(lints, isEmpty);
-      },
-    );
+      final lints = await runLintRule(
+        const AvoidStreamTransformersOnBlocSignal(),
+        goodCode,
+      );
+      expect(lints, isEmpty);
+    });
 
     test(
       'AvoidDirectSignalMutationOutsideBloc detects external emit calls',
@@ -189,72 +204,65 @@ void externalFunction(CubitSignal<int> bloc) {
       },
     );
 
-    test(
-      '(Issue #302: F16) AvoidDirectSignalMutationOutsideBloc accepts '
-      'this.emit inside mixin on CubitSignal',
-      () async {
-        const goodCode = '''
+    test('(Issue #302: F16) AvoidDirectSignalMutationOutsideBloc accepts '
+        'this.emit inside mixin on CubitSignal', () async {
+      const goodCode = '''
 mixin CartPricing on CubitSignal<int> {
   void calculate() {
     this.emit(42);
   }
 }
 ''';
-        final lints = await runLintRule(
-          const AvoidDirectSignalMutationOutsideBloc(),
-          goodCode,
-        );
-        expect(lints, isEmpty);
-      },
-    );
+      final lints = await runLintRule(
+        const AvoidDirectSignalMutationOutsideBloc(),
+        goodCode,
+      );
+      expect(lints, isEmpty);
+    });
 
-    test(
-      '(Issue #302: F16) AvoidDirectSignalMutationOutsideBloc rejects '
-      'non-bloc enclosingClass even if enclosingMixin is present',
-      () async {
-        const classCode = '''
+    test('(Issue #302: F16) AvoidDirectSignalMutationOutsideBloc rejects '
+        'non-bloc enclosingClass even if enclosingMixin is present', () async {
+      const classCode = '''
 class NonBlocService {
   void doEmit() {}
 }
 ''';
-        const mixinCode = '''
+      const mixinCode = '''
 mixin CartPricing on CubitSignal<int> {}
 ''';
-        final classUnit = parseString(content: classCode).unit;
-        final mixinUnit = parseString(content: mixinCode).unit;
-        final classNode =
-            classUnit.declarations.whereType<ClassDeclaration>().first;
-        final mixinNode =
-            mixinUnit.declarations.whereType<MixinDeclaration>().first;
+      final classUnit = parseString(content: classCode).unit;
+      final mixinUnit = parseString(content: mixinCode).unit;
+      final classNode = classUnit.declarations
+          .whereType<ClassDeclaration>()
+          .first;
+      final mixinNode = mixinUnit.declarations
+          .whereType<MixinDeclaration>()
+          .first;
 
-        final isAllowed =
-            AvoidDirectSignalMutationOutsideBloc.isAllowedEmission(
-          enclosingClass: classNode,
-          enclosingMixin: mixinNode,
-        );
+      final isAllowed = AvoidDirectSignalMutationOutsideBloc.isAllowedEmission(
+        enclosingClass: classNode,
+        enclosingMixin: mixinNode,
+      );
 
-        expect(isAllowed, isFalse);
+      expect(isAllowed, isFalse);
 
-        const nestedBadCode = '''
+      const nestedBadCode = '''
 class OuterService {
   void run(CubitSignal<int> cubit) {
     cubit.emit(1);
   }
 }
 ''';
-        final lints = await runLintRule(
-          const AvoidDirectSignalMutationOutsideBloc(),
-          nestedBadCode,
-        );
-        expect(lints, hasLength(1));
-      },
-    );
+      final lints = await runLintRule(
+        const AvoidDirectSignalMutationOutsideBloc(),
+        nestedBadCode,
+      );
+      expect(lints, hasLength(1));
+    });
 
-    test(
-      'AvoidTopLevelBlocSignalInstances detects global top-level bloc '
-      'declarations',
-      () async {
-        const badCode = '''
+    test('AvoidTopLevelBlocSignalInstances detects global top-level bloc '
+        'declarations', () async {
+      const badCode = '''
 class CounterBloc extends CubitSignal<int> {
   CounterBloc() : super(initialState: 0);
 }
@@ -267,17 +275,16 @@ class Service {
   static final authBloc = AuthBloc();
 }
 ''';
-        final lints = await runLintRule(
-          const AvoidTopLevelBlocSignalInstances(),
-          badCode,
-        );
-        expect(lints, hasLength(2));
-        expect(
-          lints.map((l) => l.arguments?.first),
-          containsAll(['counterBloc', 'authBloc']),
-        );
-      },
-    );
+      final lints = await runLintRule(
+        const AvoidTopLevelBlocSignalInstances(),
+        badCode,
+      );
+      expect(lints, hasLength(2));
+      expect(
+        lints.map((l) => l.arguments?.first),
+        containsAll(['counterBloc', 'authBloc']),
+      );
+    });
 
     test(
       'AvoidTopLevelBlocSignalInstances accepts global primitive signals and '
@@ -301,8 +308,7 @@ class Service {
       },
     );
 
-    test(
-        '(Issue #302: F2) RequireCubitSignalMixinInit detects uninitialized '
+    test('(Issue #302: F2) RequireCubitSignalMixinInit detects uninitialized '
         'mixin constructors at constructor token', () async {
       const badCode = '''
 class BaseService {}
@@ -313,8 +319,10 @@ class CounterService extends BaseService with CubitSignalMixin<int> {
   }
 }
 ''';
-      final lints =
-          await runLintRule(const RequireCubitSignalMixinInit(), badCode);
+      final lints = await runLintRule(
+        const RequireCubitSignalMixinInit(),
+        badCode,
+      );
       expect(lints, hasLength(1));
       expect(lints.first.lexeme, equals('CounterService'));
       expect(lints.first.offset, equals(badCode.indexOf('CounterService()')));
@@ -324,8 +332,7 @@ class CounterService extends BaseService with CubitSignalMixin<int> {
       );
     });
 
-    test(
-        '(Issue #302: F2, F8) RequireCubitSignalMixinInit flags class with '
+    test('(Issue #302: F2, F8) RequireCubitSignalMixinInit flags class with '
         'BlocSignalMixin calling initBlocSignal', () async {
       const badCode = '''
 class BaseService {}
@@ -337,8 +344,10 @@ class UserBloc extends BaseService with BlocSignalMixin<UserEvent, int> {
   }
 }
 ''';
-      final lints =
-          await runLintRule(const RequireCubitSignalMixinInit(), badCode);
+      final lints = await runLintRule(
+        const RequireCubitSignalMixinInit(),
+        badCode,
+      );
       expect(lints, hasLength(1));
       expect(
         lints.first.arguments,
@@ -346,8 +355,7 @@ class UserBloc extends BaseService with BlocSignalMixin<UserEvent, int> {
       );
     });
 
-    test(
-        '(Issue #302: F2, F8) RequireCubitSignalMixinInit accepts class with '
+    test('(Issue #302: F2, F8) RequireCubitSignalMixinInit accepts class with '
         'BlocSignalMixin calling initCubitSignal', () async {
       const goodCode = '''
 class BaseService {}
@@ -359,14 +367,17 @@ class UserBloc extends BaseService with BlocSignalMixin<UserEvent, int> {
   }
 }
 ''';
-      final lints =
-          await runLintRule(const RequireCubitSignalMixinInit(), goodCode);
+      final lints = await runLintRule(
+        const RequireCubitSignalMixinInit(),
+        goodCode,
+      );
       expect(lints, isEmpty);
     });
 
-    test('RequireCubitSignalMixinInit accepts initialized mixin constructors',
-        () async {
-      const goodCode = '''
+    test(
+      'RequireCubitSignalMixinInit accepts initialized mixin constructors',
+      () async {
+        const goodCode = '''
 class BaseService {}
 
 class CounterService extends BaseService with CubitSignalMixin<int> {
@@ -375,13 +386,15 @@ class CounterService extends BaseService with CubitSignalMixin<int> {
   }
 }
 ''';
-      final lints =
-          await runLintRule(const RequireCubitSignalMixinInit(), goodCode);
-      expect(lints, isEmpty);
-    });
+        final lints = await runLintRule(
+          const RequireCubitSignalMixinInit(),
+          goodCode,
+        );
+        expect(lints, isEmpty);
+      },
+    );
 
-    test(
-        '(Issue #302: F10) RequireCubitSignalMixinInit ignores factory '
+    test('(Issue #302: F10) RequireCubitSignalMixinInit ignores factory '
         'constructors and redirecting constructors', () async {
       const code = '''
 class BaseService {}
@@ -398,14 +411,17 @@ class CounterService extends BaseService with CubitSignalMixin<int> {
   }
 }
 ''';
-      final lints =
-          await runLintRule(const RequireCubitSignalMixinInit(), code);
+      final lints = await runLintRule(
+        const RequireCubitSignalMixinInit(),
+        code,
+      );
       expect(lints, isEmpty);
     });
 
-    test('AvoidRawSignalEffectsInBloc detects top-level effect in bloc',
-        () async {
-      const badCode = '''
+    test(
+      'AvoidRawSignalEffectsInBloc detects top-level effect in bloc',
+      () async {
+        const badCode = '''
 class MyCubit extends CubitSignal<int> {
   MyCubit() : super(initialState: 0) {
     effect(() {
@@ -414,11 +430,14 @@ class MyCubit extends CubitSignal<int> {
   }
 }
 ''';
-      final lints =
-          await runLintRule(const AvoidRawSignalEffectsInBloc(), badCode);
-      expect(lints, hasLength(1));
-      expect(lints.first.lexeme, equals('effect'));
-    });
+        final lints = await runLintRule(
+          const AvoidRawSignalEffectsInBloc(),
+          badCode,
+        );
+        expect(lints, hasLength(1));
+        expect(lints.first.lexeme, equals('effect'));
+      },
+    );
 
     test('AvoidRawSignalEffectsInBloc accepts createEffect in bloc', () async {
       const goodCode = '''
@@ -430,14 +449,17 @@ class MyCubit extends CubitSignal<int> {
   }
 }
 ''';
-      final lints =
-          await runLintRule(const AvoidRawSignalEffectsInBloc(), goodCode);
+      final lints = await runLintRule(
+        const AvoidRawSignalEffectsInBloc(),
+        goodCode,
+      );
       expect(lints, isEmpty);
     });
 
-    test('AvoidUnusedSelectResult detects discarded context.select statements',
-        () async {
-      const badCode = '''
+    test(
+      'AvoidUnusedSelectResult detects discarded context.select statements',
+      () async {
+        const badCode = '''
 class MyBloc extends CubitSignal<int> {
   MyBloc() : super(initialState: 0);
 }
@@ -446,14 +468,19 @@ void build(BuildContext context) {
   context.select<MyBloc, int>((b) => b.stateValue);
 }
 ''';
-      final lints = await runLintRule(const AvoidUnusedSelectResult(), badCode);
-      expect(lints, hasLength(1));
-      expect(lints.first.lexeme, equals('select'));
-    });
+        final lints = await runLintRule(
+          const AvoidUnusedSelectResult(),
+          badCode,
+        );
+        expect(lints, hasLength(1));
+        expect(lints.first.lexeme, equals('select'));
+      },
+    );
 
-    test('AvoidUnusedSelectResult accepts assigned context.select expressions',
-        () async {
-      const goodCode = '''
+    test(
+      'AvoidUnusedSelectResult accepts assigned context.select expressions',
+      () async {
+        const goodCode = '''
 class MyBloc extends CubitSignal<int> {
   MyBloc() : super(initialState: 0);
 }
@@ -463,10 +490,13 @@ void build(BuildContext context) {
   print(count);
 }
 ''';
-      final lints =
-          await runLintRule(const AvoidUnusedSelectResult(), goodCode);
-      expect(lints, isEmpty);
-    });
+        final lints = await runLintRule(
+          const AvoidUnusedSelectResult(),
+          goodCode,
+        );
+        expect(lints, isEmpty);
+      },
+    );
 
     test(
       'PreferNamedReplayConstructor detects super.positional on ReplayCubit',
@@ -561,7 +591,7 @@ class CounterCubit extends ReplayCubit<int> {
           final period = node.period!;
           final constructorName = node.constructorName!;
           final positionalArg = node.argumentList.arguments
-              .where((arg) => arg is! NamedExpression)
+              .where((arg) => arg is! NamedArgument)
               .firstOrNull;
 
           if (positionalArg != null) {
@@ -571,7 +601,8 @@ class CounterCubit extends ReplayCubit<int> {
               positionalArg.offset,
             );
             final afterArg = sourceCode.substring(positionalArg.offset);
-            transformed = '$beforePeriod$betweenPeriodAndArg'
+            transformed =
+                '$beforePeriod$betweenPeriodAndArg'
                 'initialState: $afterArg';
           }
         }
@@ -615,7 +646,7 @@ class CounterCubit extends ReplayCubit<int> {
           final period = node.period!;
           final constructorName = node.constructorName!;
           final positionalArg = node.argumentList.arguments
-              .where((arg) => arg is! NamedExpression)
+              .where((arg) => arg is! NamedArgument)
               .firstOrNull;
 
           if (positionalArg != null) {
@@ -625,7 +656,8 @@ class CounterCubit extends ReplayCubit<int> {
               positionalArg.offset,
             );
             final afterArg = sourceCode.substring(positionalArg.offset);
-            transformed = '$beforePeriod$betweenConstructorAndArg'
+            transformed =
+                '$beforePeriod$betweenConstructorAndArg'
                 'initialState: $afterArg';
           }
         }
@@ -638,45 +670,42 @@ class CounterCubit extends ReplayCubit<int> {
       },
     );
 
-    test(
-      'ReplacePositionalReplayConstructorFix safely skips '
-      'empty super parameters',
-      () async {
-        const sourceCode = '''
+    test('ReplacePositionalReplayConstructorFix safely skips '
+        'empty super parameters', () async {
+      const sourceCode = '''
 class CounterCubit extends ReplayCubit<int> {
   CounterCubit(super.initialState, {super.limit}) : super.positional();
 }
 ''';
-        final lints = await runLintRule(
-          const PreferNamedReplayConstructor(),
-          sourceCode,
-        );
-        expect(lints, hasLength(1));
+      final lints = await runLintRule(
+        const PreferNamedReplayConstructor(),
+        sourceCode,
+      );
+      expect(lints, hasLength(1));
 
-        final parseResult = parseString(content: sourceCode);
-        final constructorNode = parseResult.unit.declarations
-            .whereType<ClassDeclaration>()
-            .first
-            .members
-            .whereType<ConstructorDeclaration>()
-            .first;
-        final node = constructorNode.initializers
-            .whereType<SuperConstructorInvocation>()
-            .first;
+      final parseResult = parseString(content: sourceCode);
+      final constructorNode = parseResult.unit.declarations
+          .whereType<ClassDeclaration>()
+          .first
+          .members
+          .whereType<ConstructorDeclaration>()
+          .first;
+      final node = constructorNode.initializers
+          .whereType<SuperConstructorInvocation>()
+          .first;
 
-        var skipped = false;
-        if (node.constructorName?.name == 'positional') {
-          final positionalArg = node.argumentList.arguments
-              .where((arg) => arg is! NamedExpression)
-              .firstOrNull;
-          if (positionalArg == null) {
-            skipped = true;
-          }
+      var skipped = false;
+      if (node.constructorName?.name == 'positional') {
+        final positionalArg = node.argumentList.arguments
+            .where((arg) => arg is! NamedArgument)
+            .firstOrNull;
+        if (positionalArg == null) {
+          skipped = true;
         }
+      }
 
-        expect(skipped, isTrue);
-      },
-    );
+      expect(skipped, isTrue);
+    });
 
     test(
       '(Issue #329: R15) AvoidMultipleSynchronousEmits detects multiple '
@@ -755,12 +784,10 @@ class CounterCubit extends CubitSignal<int> {
       },
     );
 
-    test(
-      '(Issue #329: R15) AvoidMultipleSynchronousEmits handles '
-      'ContinueStatement without false-positive same-iteration fallthrough '
-      'while catching multi-iteration emits',
-      () async {
-        const goodCode = '''
+    test('(Issue #329: R15) AvoidMultipleSynchronousEmits handles '
+        'ContinueStatement without false-positive same-iteration fallthrough '
+        'while catching multi-iteration emits', () async {
+      const goodCode = '''
 class CounterCubit extends CubitSignal<int> {
   CounterCubit() : super(initialState: 0);
 
@@ -787,13 +814,13 @@ class CounterCubit extends CubitSignal<int> {
   }
 }
 ''';
-        final goodLints = await runLintRule(
-          const AvoidMultipleSynchronousEmits(),
-          goodCode,
-        );
-        expect(goodLints, isEmpty);
+      final goodLints = await runLintRule(
+        const AvoidMultipleSynchronousEmits(),
+        goodCode,
+      );
+      expect(goodLints, isEmpty);
 
-        const badCode = '''
+      const badCode = '''
 class CounterCubit extends CubitSignal<int> {
   CounterCubit() : super(initialState: 0);
 
@@ -808,13 +835,12 @@ class CounterCubit extends CubitSignal<int> {
   }
 }
 ''';
-        final badLints = await runLintRule(
-          const AvoidMultipleSynchronousEmits(),
-          badCode,
-        );
-        expect(badLints, isNotEmpty);
-      },
-    );
+      final badLints = await runLintRule(
+        const AvoidMultipleSynchronousEmits(),
+        badCode,
+      );
+      expect(badLints, isNotEmpty);
+    });
 
     test(
       '(Issue #329: R15) AvoidMultipleSynchronousEmits resolves intra-switch '
@@ -892,13 +918,11 @@ class CounterCubit extends CubitSignal<int> {
       },
     );
 
-    test(
-      '(Issue #333: R19) AvoidPseudoEventsInTelemetry, '
-      'RequireEmitInHelperName, AvoidMultipleSynchronousEmits, '
-      'AvoidRawSignalEffectsInBloc, and AvoidDirectSignalMutationOutsideBloc '
-      'handle ReplayMixin and HydratedMixin containers accurately',
-      () async {
-        const telemetryCode = '''
+    test('(Issue #333: R19) AvoidPseudoEventsInTelemetry, '
+        'RequireEmitInHelperName, AvoidMultipleSynchronousEmits, '
+        'AvoidRawSignalEffectsInBloc, and AvoidDirectSignalMutationOutsideBloc '
+        'handle ReplayMixin and HydratedMixin containers accurately', () async {
+      const telemetryCode = '''
 class ReplayMixinCubit extends BaseService with ReplayMixin<int> {
   void emitTelemetry(String name) {}
   void act() {
@@ -928,17 +952,17 @@ class HydratedBlocSub extends HydratedBloc<Object, int> {
   }
 }
 ''';
-        final parseResult = parseString(content: telemetryCode);
-        final telemetryViolations = <AstNode>[];
-        for (final decl
-            in parseResult.unit.declarations.whereType<ClassDeclaration>()) {
-          telemetryViolations.addAll(
-            AvoidPseudoEventsInTelemetry.findViolations(decl),
-          );
-        }
-        expect(telemetryViolations, hasLength(2));
+      final parseResult = parseString(content: telemetryCode);
+      final telemetryViolations = <AstNode>[];
+      for (final decl
+          in parseResult.unit.declarations.whereType<ClassDeclaration>()) {
+        telemetryViolations.addAll(
+          AvoidPseudoEventsInTelemetry.findViolations(decl),
+        );
+      }
+      expect(telemetryViolations, hasLength(2));
 
-        const multiEmitCode = '''
+      const multiEmitCode = '''
 class HydratedOnlyClass extends HydratedCubit<int> {
   void emit(int s) {}
   void bad() {
@@ -971,13 +995,13 @@ mixin CustomOnHydratedMixin on HydratedMixin<int> {
   }
 }
 ''';
-        final multiEmitLints = await runLintRule(
-          const AvoidMultipleSynchronousEmits(),
-          multiEmitCode,
-        );
-        expect(multiEmitLints, hasLength(4));
+      final multiEmitLints = await runLintRule(
+        const AvoidMultipleSynchronousEmits(),
+        multiEmitCode,
+      );
+      expect(multiEmitLints, hasLength(4));
 
-        const rawEffectCode = '''
+      const rawEffectCode = '''
 class ReplayCubitClass extends ReplayCubit<int> {
   ReplayCubitClass() : super(initialState: 0) {
     effect(() {});
@@ -990,13 +1014,13 @@ class HydratedMixinClass extends Object with HydratedMixin<int> {
   }
 }
 ''';
-        final rawEffectLints = await runLintRule(
-          const AvoidRawSignalEffectsInBloc(),
-          rawEffectCode,
-        );
-        expect(rawEffectLints, hasLength(2));
+      final rawEffectLints = await runLintRule(
+        const AvoidRawSignalEffectsInBloc(),
+        rawEffectCode,
+      );
+      expect(rawEffectLints, hasLength(2));
 
-        const helperEmitCode = '''
+      const helperEmitCode = '''
 class HydratedOnlyClass extends HydratedCubit<int> {
   void emit(int s) {}
   void _badHelper() {
@@ -1011,48 +1035,49 @@ class ReplayMixinOnlyClass extends Object with ReplayMixin<int> {
   }
 }
 ''';
-        final helperEmitLints = await runLintRule(
-          const RequireEmitInHelperName(),
-          helperEmitCode,
-        );
-        expect(helperEmitLints, hasLength(2));
+      final helperEmitLints = await runLintRule(
+        const RequireEmitInHelperName(),
+        helperEmitCode,
+      );
+      expect(helperEmitLints, hasLength(2));
 
-        const allowedClassCode = '''
+      const allowedClassCode = '''
 class ReplayClass extends ReplayCubit<int> {}
 class HydratedMixinClass extends Object with HydratedMixin<int> {}
 mixin OnReplayMixin on ReplayMixin<int> {}
 mixin OnHydratedMixin on HydratedMixin<int> {}
 ''';
-        final allowedUnit = parseString(content: allowedClassCode).unit;
-        final classes =
-            allowedUnit.declarations.whereType<ClassDeclaration>().toList();
-        final mixins =
-            allowedUnit.declarations.whereType<MixinDeclaration>().toList();
-        expect(
-          AvoidDirectSignalMutationOutsideBloc.isAllowedEmission(
-            enclosingClass: classes[0],
-          ),
-          isTrue,
-        );
-        expect(
-          AvoidDirectSignalMutationOutsideBloc.isAllowedEmission(
-            enclosingClass: classes[1],
-          ),
-          isTrue,
-        );
-        expect(
-          AvoidDirectSignalMutationOutsideBloc.isAllowedEmission(
-            enclosingMixin: mixins[0],
-          ),
-          isTrue,
-        );
-        expect(
-          AvoidDirectSignalMutationOutsideBloc.isAllowedEmission(
-            enclosingMixin: mixins[1],
-          ),
-          isTrue,
-        );
-      },
-    );
+      final allowedUnit = parseString(content: allowedClassCode).unit;
+      final classes = allowedUnit.declarations
+          .whereType<ClassDeclaration>()
+          .toList();
+      final mixins = allowedUnit.declarations
+          .whereType<MixinDeclaration>()
+          .toList();
+      expect(
+        AvoidDirectSignalMutationOutsideBloc.isAllowedEmission(
+          enclosingClass: classes[0],
+        ),
+        isTrue,
+      );
+      expect(
+        AvoidDirectSignalMutationOutsideBloc.isAllowedEmission(
+          enclosingClass: classes[1],
+        ),
+        isTrue,
+      );
+      expect(
+        AvoidDirectSignalMutationOutsideBloc.isAllowedEmission(
+          enclosingMixin: mixins[0],
+        ),
+        isTrue,
+      );
+      expect(
+        AvoidDirectSignalMutationOutsideBloc.isAllowedEmission(
+          enclosingMixin: mixins[1],
+        ),
+        isTrue,
+      );
+    });
   });
 }
